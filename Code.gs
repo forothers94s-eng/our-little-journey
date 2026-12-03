@@ -34,6 +34,7 @@ function doPost(e){
     else {const user=auth_(body.token);switch(body.action){
       case "getData": result=getData_(user);break;
       case "saveRecord": result=saveRecord_(user,body.record);break;
+      case "deleteRecord": result=deleteRecord_(user,body.id);break;
       case "uploadPhoto": result=uploadPhoto_(user,body);break;
       case "saveChallenge": result=saveChallenge_(user,body.challenge);break;
       default: throw new Error("未知的操作");
@@ -84,3 +85,24 @@ function saveChallenge_(user,c){
 }
 function dateString_(v){if(v instanceof Date)return Utilities.formatDate(v,Session.getScriptTimeZone(),"yyyy-MM-dd");return String(v||"").slice(0,10)}
 function safeJson_(v){try{return JSON.parse(v||"[]")}catch(e){return []}}
+
+function deleteRecord_(user,id){
+  if(!id) throw new Error("缺少紀錄編號");
+
+  const sh=ss_().getSheetByName(SHEETS.RECORDS);
+  const data=sh.getDataRange().getValues();
+
+  const idx=data.findIndex((r,i)=>
+    i>0 && String(r[0])===String(id)
+  );
+
+  if(idx<1) throw new Error("找不到這筆紀錄");
+
+  if(String(data[idx][2])!==String(user)){
+    throw new Error("只能刪除自己的紀錄");
+  }
+
+  sh.deleteRow(idx+1);
+
+  return {deleted:true};
+}
