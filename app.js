@@ -23,7 +23,31 @@ function loadDiaryDate(){if(!$("diaryDate").value)$("diaryDate").value=today();l
 function findRecord(name,date){return state.records.find(r=>r.name===name&&r.date===date)}
 function loadRecord(){const r=findRecord(state.user,$("diaryDate").value);$("recordId").value=r?.id||"";["weight","exercise","breakfast","lunch","dinner","snacks","exerciseMinutes","water","notes"].forEach(k=>$(k).value=r?.[k]??"");state.photos=r?.photos||[];renderExistingPhotos()}
 function renderExistingPhotos(){$("existingPhotos").innerHTML=state.photos.map(p=>`<a href="${esc(p.url)}" target="_blank"><img src="${esc(p.url)}" alt="已上傳照片"></a>`).join("")}
-function renderHistory(){const all=$("historyMember").value==="all";const rs=state.records.filter(r=>all||r.name===state.user).sort((a,b)=>b.date.localeCompare(a.date));$("historyList").innerHTML=rs.map(r=>`<div class="history-row"><div><strong>${esc(r.date)}</strong><p>${esc(r.name)}</p></div><div><b>${r.weight?esc(r.weight)+" kg":"未填體重"}</b><p>${esc([r.exercise,r.notes].filter(Boolean).join("・")||r.breakfast||"—")}</p></div><div class="mini-actions">${r.name===state.user?`<button data-edit="${esc(r.id)}">編輯</button>`:""}</div></div>`).join("")||'<p class="muted">目前沒有歷史紀錄。</p>'}
+function renderHistory(){
+  const all=$("historyMember").value==="all";
+  const rs=state.records
+    .filter(r=>all||r.name===state.user)
+    .sort((a,b)=>b.date.localeCompare(a.date));
+
+  $("historyList").innerHTML=rs.map(r=>`
+    <div class="history-row">
+      <div>
+        <strong>${esc(r.date)}</strong>
+        <p>${esc(r.name)}</p>
+      </div>
+      <div>
+        <b>${r.weight?esc(r.weight)+" kg":"未填體重"}</b>
+        <p>${esc([r.exercise,r.notes].filter(Boolean).join("・")||r.breakfast||"—")}</p>
+      </div>
+      <div class="mini-actions">
+        ${r.name===state.user?`
+          <button data-edit="${esc(r.id)}">編輯</button>
+          <button data-delete="${esc(r.id)}">刪除</button>
+        `:""}
+      </div>
+    </div>
+  `).join("")||'<p class="muted">目前沒有歷史紀錄。</p>';
+}
 function renderGallery(){const rs=state.records.flatMap(r=>(r.photos||[]).map(p=>({p,r})));$("galleryGrid").innerHTML=rs.map(x=>`<a class="gallery-item" href="${esc(x.p.url)}" target="_blank"><img src="${esc(x.p.url)}"><div>${esc(x.r.date)}・${esc(x.r.name)}</div></a>`).join("")||'<p class="muted">還沒有照片，記錄今天吃了什麼吧 ♡</p>'}
 function drawChart(){const c=$("weightChart"),ctx=c.getContext("2d"),dpr=devicePixelRatio||1,w=c.clientWidth,h=280;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const limit=$("chartRange").value;const names=state.members.map(m=>m.name),colors=["#8d9a81","#c7a99a"];let sets=names.map(n=>state.records.filter(r=>r.name===n&&r.weight).sort((a,b)=>a.date.localeCompare(b.date)));if(limit!=="all")sets=sets.map(s=>s.slice(-Number(limit)));const vals=sets.flat().map(r=>Number(r.weight));if(!vals.length){ctx.fillStyle="#9b8e80";ctx.textAlign="center";ctx.fillText("新增體重紀錄後，就會看到變化曲線 ♡",w/2,h/2);return}let min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;const px=36,py=22,gw=w-px*2,gh=h-py*2;ctx.strokeStyle="#eee7dd";ctx.lineWidth=1;for(let i=0;i<5;i++){let y=py+i*gh/4;ctx.beginPath();ctx.moveTo(px,y);ctx.lineTo(w-px,y);ctx.stroke();ctx.fillStyle="#a99d90";ctx.font="10px sans-serif";ctx.textAlign="right";ctx.fillText((max-i*(max-min)/4).toFixed(1),px-7,y+3)}sets.forEach((s,idx)=>{if(!s.length)return;ctx.strokeStyle=colors[idx];ctx.fillStyle=colors[idx];ctx.lineWidth=2.5;ctx.beginPath();s.forEach((r,i)=>{let x=px+(s.length===1?gw/2:i*gw/(s.length-1)),y=py+(max-Number(r.weight))*gh/(max-min);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();s.forEach((r,i)=>{let x=px+(s.length===1?gw/2:i*gw/(s.length-1)),y=py+(max-Number(r.weight))*gh/(max-min);ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill()})});$("chartLegend").innerHTML=names.map((n,i)=>`<span style="--c:${colors[i]}">${esc(n)}</span>`).join("");$("chartLegend").querySelectorAll("span").forEach((s,i)=>s.style.setProperty("--dummy",colors[i]))}
 function fillChallenge(){const c=state.challenge;$("challengeName").value=c.name||"";$("startDate").value=c.startDate||today();$("endDate").value=c.endDate||"";["myStartWeight","myGoalWeight","friendStartWeight","friendGoalWeight"].forEach(k=>$(k).value=c[k]||"")}
@@ -33,7 +57,60 @@ $("logoutBtn").onclick=()=>{state.token=null;state.user=null;$("appView").classL
 $("navigation").onclick=e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showPage(b.dataset.go));
 $("refreshBtn").onclick=refresh;$("diaryDate").onchange=loadRecord;$("clearForm").onclick=clearForm;$("historyMember").onchange=renderHistory;$("chartRange").onchange=drawChart;
-$("historyList").onclick=e=>{const b=e.target.closest("[data-edit]");if(b){const r=state.records.find(x=>x.id===b.dataset.edit);if(r){$("diaryDate").value=r.date;loadRecord();showPage("diary");window.scrollTo(0,0)}}};
+$("historyList").onclick=async e=>{
+
+  // 編輯紀錄
+  const editBtn=e.target.closest("[data-edit]");
+
+  if(editBtn){
+    const r=state.records.find(x=>x.id===editBtn.dataset.edit);
+
+    if(r){
+      $("diaryDate").value=r.date;
+      loadRecord();
+      showPage("diary");
+      window.scrollTo(0,0);
+    }
+    return;
+  }
+
+  // 刪除紀錄
+  const deleteBtn=e.target.closest("[data-delete]");
+
+  if(deleteBtn){
+    const id=deleteBtn.dataset.delete;
+
+    const r=state.records.find(x=>x.id===id);
+
+    if(!r || r.name!==state.user){
+      toast("只能刪除自己的紀錄");
+      return;
+    }
+
+    if(!confirm(`確定要刪除 ${r.date} 的飲控紀錄嗎？\n刪除後將無法復原。`)){
+      return;
+    }
+
+    deleteBtn.disabled=true;
+
+    try{
+      await api("deleteRecord",{id:id});
+
+      toast("紀錄已成功刪除 ♡");
+
+      await refresh();
+
+      // 如果刪除的是目前正在編輯的紀錄，清空表單
+      if($("recordId").value===id){
+        loadRecord();
+      }
+
+    }catch(err){
+      toast("刪除失敗："+err.message);
+      deleteBtn.disabled=false;
+    }
+  }
+};
 $("diaryForm").onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;btn.textContent="儲存中…";try{let photos=[...state.photos];for(const f of $("photos").files){if(f.size>5*1024*1024)throw Error("單張照片請控制在 5 MB 以內");const data=await new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.onerror=rej;rd.readAsDataURL(f)});const up=await api("uploadPhoto",{fileName:f.name,mimeType:f.type,data});photos.push(up.photo)}const record={id:$("recordId").value||crypto.randomUUID(),date:$("diaryDate").value,name:state.user,weight:$("weight").value,exercise:$("exercise").value,breakfast:$("breakfast").value,lunch:$("lunch").value,dinner:$("dinner").value,snacks:$("snacks").value,exerciseMinutes:$("exerciseMinutes").value,water:$("water").value,notes:$("notes").value,photos};await api("saveRecord",{record});$("photos").value="";toast("紀錄已儲存到 Google 雲端 ♡");await refresh();loadRecord()}catch(err){toast(err.message)}finally{btn.disabled=false;btn.textContent="儲存今日紀錄"}};
 $("challengeForm").onsubmit=async e=>{e.preventDefault();const challenge={name:$("challengeName").value,startDate:$("startDate").value,endDate:$("endDate").value,myStartWeight:$("myStartWeight").value,myGoalWeight:$("myGoalWeight").value,friendStartWeight:$("friendStartWeight").value,friendGoalWeight:$("friendGoalWeight").value};try{await api("saveChallenge",{challenge});toast("挑戰設定已同步");await refresh()}catch(err){toast(err.message)}};
 $("exportPdf").onclick=()=>{const month=$("reportMonth").value||today().slice(0,7),all=$("reportWho").value==="all",rs=state.records.filter(r=>r.date.startsWith(month)&&(all||r.name===state.user)).sort((a,b)=>a.date.localeCompare(b.date));const win=window.open("","_blank");if(!win){toast("請允許瀏覽器開啟彈出視窗");return}const rows=rs.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td>${esc(r.weight||"")}</td><td>${esc(r.breakfast||"")}</td><td>${esc(r.lunch||"")}</td><td>${esc(r.dinner||"")}</td><td>${esc(r.exercise||"")} ${esc(r.exerciseMinutes||"")} 分</td><td>${esc(r.notes||"")}</td></tr>`).join("");win.document.write(`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>${month} 飲控月報</title><style>body{font-family:Arial,"Noto Sans TC",sans-serif;color:#51483e;padding:28px}h1{font-size:22px}p{color:#897d70}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #ddd2c5;padding:7px;text-align:left;vertical-align:top}th{background:#eee7dc}@media print{button{display:none}}</style><h1>our little journey ♡｜${month} 飲控月報</h1><p>一起記錄，一起進步。共 ${rs.length} 筆紀錄</p><table><thead><tr><th>日期</th><th>成員</th><th>體重 kg</th><th>早餐</th><th>午餐</th><th>晚餐</th><th>運動</th><th>備註</th></tr></thead><tbody>${rows}</tbody></table><p>Made with love ♡</p><script>window.onload=()=>window.print()<\/script></html>`);win.document.close()};
