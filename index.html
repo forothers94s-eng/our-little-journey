@@ -129,6 +129,8 @@
 
 
 .food-diary{display:grid;grid-template-columns:1fr;gap:12px}.food-line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.gallery-item{text-decoration:none}.gallery-item p{margin:5px 0}.gallery-filters>*{min-width:0;max-width:100%}.gallery-item img{background:var(--cream)}
+
+#challengeList{display:grid;gap:14px;margin-bottom:18px}.challenge-card{display:grid;gap:12px}.challenge-card h3{margin:0;overflow-wrap:anywhere}.challenge-weights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.challenge-weights>div{background:#f4eee5;border-radius:12px;padding:12px;overflow-wrap:anywhere}.challenge-actions{display:flex;flex-wrap:wrap;gap:8px}.challenge-actions button{flex:1;min-width:90px}.challenge-delete{color:#a4544e!important}#challengeForm label,#challengeForm input{min-width:0;max-width:100%;box-sizing:border-box}#challengeForm.hidden{display:none!important}#challengeForm input[type=date]{width:100%;-webkit-min-logical-width:0}
 </style>
 </head>
 <body>
@@ -185,15 +187,15 @@
 
       <section id="page-progress" class="page"><div class="section-heading"><div><span class="eyebrow">OUR PROGRESS</span><h3>體重變化曲線</h3></div><select id="chartRange" class="date-input"><option value="30">最近 30 筆</option><option value="90">最近 90 筆</option><option value="all">全部紀錄</option></select></div><div class="panel chart-panel"><canvas id="weightChart" height="280"></canvas><div id="chartLegend" class="legend"></div></div><div id="progressStats" class="member-grid"></div></section>
 
-      <section id="page-challenge" class="page"><div class="section-heading"><div><span class="eyebrow">SET YOUR OWN PACE</span><h3>挑戰設定</h3></div></div><form id="challengeForm" class="panel form-panel"><div class="form-grid">
-        <label>挑戰名稱<input id="challengeName" placeholder="例如：冬日健康養成計畫"></label>
+      <section id="page-challenge" class="page"><div class="section-heading"><div><span class="eyebrow">SET YOUR OWN PACE</span><h3>我們的挑戰</h3></div><button id="newChallenge" class="primary">＋ 新增挑戰</button></div><div id="challengeList"></div><form id="challengeForm" class="panel form-panel hidden"><input type="hidden" id="challengeId"><div class="form-grid">
+        <label>挑戰名稱<input id="challengeName" required maxlength="120" placeholder="例如：冬日健康養成計畫"></label>
         <label>開始日期<input id="startDate" type="date" required></label>
         <label>結束日期（可留空）<input id="endDate" type="date"></label>
-        <label>我的初始體重（kg）<input id="myStartWeight" type="number" step="0.1" required></label>
-        <label>我的目標體重（kg）<input id="myGoalWeight" type="number" step="0.1" required></label>
-        <label>朋友初始體重（kg）<input id="friendStartWeight" type="number" step="0.1" required></label>
-        <label>朋友目標體重（kg）<input id="friendGoalWeight" type="number" step="0.1" required></label>
-      </div><div class="form-actions"><span class="hint">兩人共用同一組挑戰設定；任何一人修改都會同步。</span><button class="primary">儲存挑戰設定</button></div></form></section>
+        <label><span id="memberAStart">我的初始體重</span>（kg）<input id="myStartWeight" type="number" step="0.1" required></label>
+        <label><span id="memberAGoal">我的目標體重</span>（kg）<input id="myGoalWeight" type="number" step="0.1" required></label>
+        <label><span id="memberBStart">朋友初始體重</span>（kg）<input id="friendStartWeight" type="number" step="0.1" required></label>
+        <label><span id="memberBGoal">朋友目標體重</span>（kg）<input id="friendGoalWeight" type="number" step="0.1" required></label>
+      </div><div class="form-actions"><span class="hint">兩人共用挑戰清單；修改會同步。</span><button type="button" id="cancelChallenge" class="soft-btn">取消</button><button class="primary">儲存挑戰設定</button></div></form></section>
 
       <section id="page-reports" class="page"><div class="section-heading"><div><span class="eyebrow">MONTHLY RECAP</span><h3>把努力收藏起來</h3></div></div><div class="panel form-panel"><div class="form-grid"><label>選擇月份<input id="reportMonth" type="month" class="date-input"></label><label>匯出對象<select id="reportWho" class="date-input"><option value="all">雙人完整報表</option><option value="mine">我的紀錄</option></select></label></div><div class="form-actions"><span class="hint">將開啟適合列印的報表頁面，可選擇「另存為 PDF」。</span><button id="exportPdf" class="primary">匯出 PDF</button></div></div></section>
       <footer>MADE WITH LOVE ♡ &nbsp; ONE DAY AT A TIME</footer>
