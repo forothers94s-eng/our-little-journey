@@ -131,6 +131,8 @@
 .food-diary{display:grid;grid-template-columns:1fr;gap:12px}.food-line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.gallery-item{text-decoration:none}.gallery-item p{margin:5px 0}.gallery-filters>*{min-width:0;max-width:100%}.gallery-item img{background:var(--cream)}
 
 #challengeList{display:grid;gap:14px;margin-bottom:18px}.challenge-card{display:grid;gap:12px}.challenge-card h3{margin:0;overflow-wrap:anywhere}.challenge-weights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.challenge-weights>div{background:#f4eee5;border-radius:12px;padding:12px;overflow-wrap:anywhere}.challenge-actions{display:flex;flex-wrap:wrap;gap:8px}.challenge-actions button{flex:1;min-width:90px}.challenge-delete{color:#a4544e!important}#challengeForm label,#challengeForm input{min-width:0;max-width:100%;box-sizing:border-box}#challengeForm.hidden{display:none!important}#challengeForm input[type=date]{width:100%;-webkit-min-logical-width:0}
+
+.profile-trigger{background:transparent;color:inherit;text-align:left;width:100%;cursor:pointer}.profile-trigger .avatar{overflow:hidden}.profile-trigger .avatar img{width:100%;height:100%;object-fit:cover}#profileDialog{width:min(92vw,440px);max-height:85dvh;overflow:auto;border:1px solid #ded8ce;border-radius:22px;background:#fffdf9;color:#554b40;padding:22px}#profileDialog::backdrop{background:#30291f66}#profileForm{display:grid;gap:12px}#profileForm label{display:block;min-width:0}#profileForm input:not([type=checkbox]){width:100%;min-width:0;max-width:100%;font-size:16px}#profileForm input[type=checkbox]{width:auto}#profileForm input[type=color]{height:44px;padding:4px}#profileError{color:#a34e48}#profileForm h3{margin:0}@media(max-width:850px){.profile-trigger{width:auto}.profile-trigger small#userStatus{display:block;max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}}
 </style>
 </head>
 <body>
@@ -151,7 +153,7 @@
   <div id="appView" class="app-shell hidden">
     <aside class="sidebar">
       <div class="brand"><span>our little</span><strong>journey ♡</strong><small>DIET & WELLNESS DIARY</small></div>
-      <div class="side-user"><div class="avatar" id="userAvatar">♡</div><div><b id="userLabel">成員</b><small>今天也一起加油</small></div></div>
+      <button type="button" class="side-user profile-trigger" id="editProfile"><div class="avatar" id="userAvatar">♡</div><div><b id="userLabel">成員</b><small id="userStatus">今天也一起加油</small></div><span aria-hidden="true">✎</span></button>
       <nav id="navigation">
         <button class="nav-link active" data-page="overview">⌂ <span>首頁</span></button>
         <button class="nav-link" data-page="diary">▤ <span>紀錄</span></button>
@@ -201,6 +203,6 @@
       <footer>MADE WITH LOVE ♡ &nbsp; ONE DAY AT A TIME</footer>
     </main>
   </div>
-  <div id="toast" class="toast"></div>
-  <script src="config.js"></script><script src="app.js?v=3"></script>
+  <dialog id="profileDialog"><form id="profileForm"><h3>編輯個人資料</h3><p class="hint" id="profileAccount"></p><label>顯示暱稱<input id="profileName" maxlength="30" required></label><label>狀態文字<input id="profileStatus" maxlength="80"></label><label>頭像背景顏色<input type="color" id="profileColor" value="#dce4d5"></label><label>個人頭像<input type="file" id="profilePhoto" accept="image/*"></label><label><input type="checkbox" id="removeAvatar"> 移除頭像照片</label><details><summary>更改登入密碼（選填）</summary><label>原密碼<input type="password" id="oldPin" autocomplete="current-password"></label><label>新密碼（4–12位數字）<input type="password" id="newPin" inputmode="numeric" autocomplete="new-password"></label></details><p id="profileError" role="alert"></p><div class="form-actions"><button type="button" class="soft-btn" id="cancelProfile">取消</button><button class="primary" id="saveProfile">儲存個人資料</button></div></form></dialog><div id="toast" class="toast"></div>
+  <script src="config.js"></script><script src="app.js?v=6"></script>
 </body></html>
